@@ -198,6 +198,17 @@ footer b{color:var(--k);font-family:'Nunito',sans-serif}
 .li img.thumb{width:112px;height:112px;object-fit:cover;border-radius:12px;margin-right:12px;flex:none}
 @media(min-width:700px){.li img.thumb{width:132px;height:132px}}
 </style>
+<style id="xmas-css">
+.xmas .top{border-bottom:0}
+.xmas .top::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V3C114 3 113 9 108 9S103 4 98 4 92 11 86 11 80 4 74 4 69 8 64 8 58 3 52 3 47 10 40 10 34 4 28 4 22 8 16 8 10 3 4 3H0Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x;background-size:120px 12px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.xmas .hero::before{content:"";position:absolute;z-index:2;left:-6px;right:-6px;top:-4px;height:26px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='26' viewBox='0 0 96 26'%3E%3Cpath d='M0 4Q24 14 48 4T96 4' stroke='%231a1a1a' stroke-width='1.5' fill='none'/%3E%3Cg%3E%3Crect x='10' y='8' width='4' height='3' fill='%23333'/%3E%3Cellipse cx='12' cy='16' rx='4' ry='6' fill='%23C8102E'/%3E%3Crect x='34' y='9' width='4' height='3' fill='%23333'/%3E%3Cellipse cx='36' cy='17' rx='4' ry='6' fill='%23EFC52B'/%3E%3Crect x='58' y='9' width='4' height='3' fill='%23333'/%3E%3Cellipse cx='60' cy='17' rx='4' ry='6' fill='%231f8a4c'/%3E%3Crect x='82' y='8' width='4' height='3' fill='%23333'/%3E%3Cellipse cx='84' cy='16' rx='4' ry='6' fill='%23F7DD7A'/%3E%3C/g%3E%3C/svg%3E") repeat-x;background-size:96px 26px;animation:xglow 2.4s ease-in-out infinite}
+@keyframes xglow{0%,100%{filter:drop-shadow(0 0 3px rgba(239,197,43,.55)) brightness(1)}50%{filter:drop-shadow(0 0 7px rgba(239,197,43,.9)) brightness(1.18)}}
+.xmas .hero .cap::before{content:"MERRY CHRISTMAS";display:inline-block;margin-bottom:8px;background:var(--red);color:#fff;font:900 11px 'Fira Sans',sans-serif;letter-spacing:1.6px;padding:5px 11px 5px 26px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cg stroke='%23EFC52B' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px 50%}
+.xmas .hero .cap{padding-top:60px}
+.xmas footer::before{content:"Merry Christmas and a happy New Year from PABAON";display:block;margin:0 auto 10px;color:var(--red);font:900 14px 'Fira Sans',sans-serif;letter-spacing:.3px}
+#xsnow{position:fixed;inset:0;z-index:15;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.xmas .hero::before{animation:none}#xsnow{display:none}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -705,6 +716,43 @@ async function boot(){
 window.addEventListener('hashchange', route);
 route();
 boot();
+</script>
+<script id="xmas-js">
+(function(){
+  var now = new Date(), t = now.getTime();
+  var on = t >= Date.UTC(2026,10,30,16) && t < Date.UTC(2027,0,6,16);
+  if (/[?&#]xmas=1/.test(location.href)) on = true;
+  if (!on) return;
+  document.documentElement.classList.add('xmas');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas'); c.id = 'xsnow'; document.body.appendChild(c);
+  var x = c.getContext('2d'), W, H, D = Math.min(window.devicePixelRatio || 1, 2), F = [];
+  var COL = ['255,255,255','255,255,255','239,197,43','247,221,122'];
+  function size(){ W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(D,0,0,D,0,0); }
+  size(); addEventListener('resize', size);
+  var N = Math.round(Math.min(46, Math.max(22, W / 18)));
+  function mk(top){ return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: 1.6 + Math.random() * 3.2, s: .35 + Math.random() * .9, w: Math.random() * 6.28, ws: .006 + Math.random() * .014, c: COL[(Math.random() * COL.length) | 0], a: .55 + Math.random() * .4, k: Math.random() < .35 }; }
+  for (var i = 0; i < N; i++) F.push(mk(false));
+  function flake(f){
+    x.save(); x.translate(f.x, f.y); x.globalAlpha = f.a;
+    x.shadowColor = 'rgba(15,15,15,.25)'; x.shadowBlur = 2;
+    if (f.k){ x.strokeStyle = 'rgb(' + f.c + ')'; x.lineWidth = 1.2; x.rotate(f.w); var L = f.r * 1.9;
+      for (var j = 0; j < 3; j++){ x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(-L, 0); x.lineTo(L, 0); x.stroke(); } }
+    else { x.fillStyle = 'rgb(' + f.c + ')'; x.beginPath(); x.arc(0, 0, f.r, 0, 6.283); x.fill(); }
+    x.restore();
+  }
+  var last = 0;
+  function tick(ts){
+    if (document.hidden){ requestAnimationFrame(tick); return; }
+    var dt = Math.min(3, (ts - last) / 16.7 || 1); last = ts;
+    x.clearRect(0, 0, W, H);
+    for (var i = 0; i < F.length; i++){ var f = F[i];
+      f.w += f.ws * dt; f.y += f.s * dt; f.x += Math.sin(f.w) * .45 * dt;
+      if (f.y > H + 10 || f.x < -20 || f.x > W + 20) F[i] = mk(true); else flake(f); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
